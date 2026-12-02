@@ -6,10 +6,12 @@
 // ============================================================================
 
 import { useSelector, useDispatch } from "react-redux";
-import { removeTodo } from "../features/todo/todoSlice.js";
+import { removeTodo, selectTodos } from "../features/todo/todoSlice.js";
 
 export const Todos = () => {
-  const todos = useSelector((state) => state.todos);
+  // selectTodos is (state) => state.todos. The component stays independent of
+  // where the todos live inside the store.
+  const todos = useSelector(selectTodos);
   const dispatch = useDispatch();
 
   if (todos.length === 0) {

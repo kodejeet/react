@@ -3,6 +3,9 @@
 An ordered path through the repo. Each step is one project README plus its
 practice file. Check a box when you can explain the idea without looking.
 
+Topic-first notes live in [`docs/`](docs/README.md). If a project README feels
+too detailed, read the matching deep dive first, then come back.
+
 ## How to use this file
 
 1. Read the project's `README.md`.
@@ -17,12 +20,12 @@ practice file. Check a box when you can explain the idea without looking.
 
 ## Stage 1 — Rendering and state (week 1)
 
-- [ ] `01react` — components, JSX, fragments, capital letters
+- [ ] `01react` — components, JSX, fragments, capital letters ([mental model](docs/00-react-mental-model.md))
   - Checkpoint: why does `<test />` render nothing?
 - [ ] `01viteReact` — Vite, JSX expressions, comments
   - Checkpoint: where does `{username}` get evaluated?
 - [ ] `practice/basics/01-elements-and-jsx.js`
-- [ ] `02counter` — `useState`, batching, updater functions
+- [ ] `02counter` — `useState`, batching, updater functions ([state](docs/01-state.md))
   - Checkpoint: why is `setCounter(counter + 1)` four times only +1?
 - [ ] `practice/basics/02-state-and-batching.js`
 - [ ] `04bgChanger` — events, inline styles, state → render
@@ -34,30 +37,30 @@ practice file. Check a box when you can explain the idea without looking.
   - Checkpoint: why is the array index a bad key for a reorderable list?
 - [ ] `practice/basics/03-props-and-composition.js`
 - [ ] `05passwordGenerator` — `useRef`, `useCallback`, `useEffect`,
-  controlled inputs
+  controlled inputs ([hooks](docs/02-hooks.md))
   - Checkpoint: why does the generator effect depend on the callback?
-- [ ] `08minicontext` — `createContext`, provider, `useContext`
+- [ ] `08minicontext` — `createContext`, provider, `useContext` ([context](docs/03-context.md))
   - Checkpoint: when is the context default value used?
 - [ ] `practice/basics/05-hooks-and-custom-hooks.js`
 
 ## Stage 3 — Effects and async data (week 3)
 
-- [ ] `06currencyConverter` — custom hook, fetch, abort, loading, error
+- [ ] `06currencyConverter` — custom hook, fetch, abort, loading, error ([async](docs/06-async-and-apis.md))
   - Checkpoint: what happens without the `AbortController` cleanup?
 - [ ] `practice/basics/04-effects-and-lifecycle.js`
 - [ ] `practice/advanced/04-async-data-and-errors.js`
 
 ## Stage 4 — Context at scale (week 4)
 
-- [ ] `09themeSwitcher` — context + effect + `localStorage` + dark mode
+- [ ] `09themeSwitcher` — context + effect + `localStorage` + dark mode ([context](docs/03-context.md))
   - Checkpoint: why does the class go on `<html>`?
-- [ ] `10todoContextLocal` — CRUD, immutable updates, persistence
+- [ ] `10todoContextLocal` — CRUD, immutable updates, persistence ([context](docs/03-context.md))
   - Checkpoint: why wrap `JSON.parse` in `try/catch`?
 - [ ] `practice/advanced/01-context-and-reducers.js`
 
 ## Stage 5 — Routing (week 5)
 
-- [ ] `07reactRouter` — nested routes, `Outlet`, params, loaders, errors, 404
+- [ ] `07reactRouter` — nested routes, `Outlet`, params, loaders, errors, 404 ([router](docs/04-react-router.md))
   - Checkpoint: what is the difference between `index` and `path="home"`?
   - Checkpoint: when does a loader run, and where does its data go?
 - [ ] `practice/advanced/02-routing.js`
@@ -65,7 +68,7 @@ practice file. Check a box when you can explain the idea without looking.
 ## Stage 6 — State management (week 6)
 
 - [ ] `reduxToolkitTodo` — `configureStore`, `createSlice`, Immer,
-  `useSelector`, `useDispatch`
+  `useSelector`, `useDispatch` ([Redux](docs/05-redux-toolkit.md))
   - Checkpoint: why is mutating `state` allowed inside a slice reducer?
   - Checkpoint: why can a selector returning a new array cause extra renders?
 - [ ] `practice/advanced/05-redux-toolkit.js`

@@ -7,33 +7,26 @@
 //   delete -> previous.filter(todo => todo.id !== id)
 //   toggle -> update one field
 //
-// persistence is two effects: read once on mount, write on every change.
-// always wrap JSON.parse in try/catch: a corrupt localStorage value should not
-// crash the app.
+// persistence is now a reusable custom hook (src/hooks/useLocalStorage.js):
+// read once on mount, write on every change. the hook wraps JSON.parse in
+// try/catch and validates the stored shape, so a corrupt value cannot crash
+// the app.
 // ============================================================================
 
-import { useEffect, useState } from "react";
 import { TodoProvider } from "./contexts/index.js";
 import { TodoForm, TodoItem } from "./components/index.js";
+import { useLocalStorage } from "./hooks/useLocalStorage.js";
 
 const STORAGE_KEY = "todos";
-
-function readTodos() {
-  try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
 
 function newId() {
   return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random()}`;
 }
 
 function App() {
-  const [todos, setTodos] = useState(readTodos);
+  // Same [value, setValue] shape as useState, but the value survives a refresh.
+  // Array.isArray is the validator: a stored non-array falls back to [].
+  const [todos, setTodos] = useLocalStorage(STORAGE_KEY, [], Array.isArray);
 
   const addTodo = (todo) => {
     setTodos((previous) => [{ id: newId(), ...todo }, ...previous]);
@@ -60,10 +53,6 @@ function App() {
   const clearCompleted = () => {
     setTodos((previous) => previous.filter((todo) => !todo.completed));
   };
-
-  useEffect(() => {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(todos));
-  }, [todos]);
 
   return (
     <TodoProvider
