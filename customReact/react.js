@@ -1,31 +1,61 @@
-function customRender(reactElement, container) {
-  /*
-  const domElement = document.createElement(reactElement.type);
-  domElement.innerHTML = reactElement.children;
-  domElement.setAttribute("href", reactElement.props.href);
-  domElement.setAttribute("target", reactElement.props.target);
+// ============================================================================
+// CUSTOM REACT - BROWSER DEMO
+// ============================================================================
+// open index.html directly (no build step). customReact.js must load first.
+// ============================================================================
 
-  container.appendChild(domElement);
-  */
+const { createElement, render, Fragment } = CustomReact;
 
-  const domElement = document.createElement(reactElement.type);
-  domElement.innerHTML = reactElement.children;
-  for (const prop in reactElement.props) {
-    if (prop === "children") continue;
-    domElement.setAttribute(prop, reactElement.props[prop]);
-  }
-  container.appendChild(domElement);
+function Badge({ children }) {
+  return createElement(
+    "span",
+    {
+      style: {
+        background: "#1f2937",
+        color: "white",
+        padding: "2px 8px",
+        borderRadius: "999px",
+        fontSize: "12px",
+      },
+    },
+    children
+  );
 }
 
-const reactElement = {
-  type: "a",
-  props: {
-    href: "https://google.com",
-    target: "_blank",
-  },
-  children: "Click me to visit google",
-};
+function App({ name }) {
+  return createElement(
+    Fragment,
+    null,
+    createElement("h1", null, "Hello, ", name, "!"),
+    createElement(
+      "p",
+      null,
+      "This page was rendered by ",
+      createElement("code", null, "customReact.js"),
+      ", not by react."
+    ),
+    createElement(
+      "ul",
+      null,
+      createElement("li", null, "createElement builds a plain object."),
+      createElement("li", null, "render turns it into dom nodes."),
+      createElement("li", null, "function components are just functions.")
+    ),
+    createElement(
+      "button",
+      {
+        onClick: () => {
+          document.body.style.background =
+            document.body.style.background === "rgb(254, 249, 195)"
+              ? ""
+              : "rgb(254, 249, 195)";
+        },
+      },
+      "Toggle background"
+    ),
+    createElement("p", null, createElement(Badge, null, "no dependencies"))
+  );
+}
 
-const mainContainer = document.querySelector("#root");
-
-customRender(reactElement, mainContainer);
+const root = document.querySelector("#root");
+render(createElement(App, { name: "custom react" }), root);

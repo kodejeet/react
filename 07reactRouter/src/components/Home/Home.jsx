@@ -17,10 +17,10 @@ export default function Home() {
                             to="/"
                         >
                             <svg
-                                fill="white"
                                 width="24"
                                 height="24"
                                 xmlns="http://www.w3.org/2000/svg"
+                                fill="white"
                                 fillRule="evenodd"
                                 clipRule="evenodd"
                             >

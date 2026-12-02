@@ -1,5 +1,26 @@
-import { useCallback, useState, useEffect, useRef } from "react";
+// ============================================================================
+// 05 - PASSWORD GENERATOR
+// ============================================================================
+// hooks in this file:
+//   useState     -> length, numberAllowed, charAllowed, password
+//   useRef       -> select the input so "copy" can highlight it
+//   useCallback  -> keep the generator stable so the effect can depend on it
+//   useEffect    -> regenerate whenever an option changes
+//
+// bugs fixed from the first version:
+//   - Math.random() * str.length + 1 can return str.length (out of range).
+//   - the range input gives a string; Number(...) keeps the loop arithmetic
+//     honest.
+//   - defaultChecked made the checkbox uncontrolled; checked keeps it in sync.
+//   - setSelectionRange(0, 25) assumed a fixed length.
+// ============================================================================
+
+import { useCallback, useEffect, useRef, useState } from "react";
 import "./App.css";
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+const NUMBERS = "0123456789";
+const SYMBOLS = "!@#$%^&*()-+={}[]~`:;?/<>,./'";
 
 function App() {
   const [length, setLength] = useState(8);
@@ -7,33 +28,32 @@ function App() {
   const [charAllowed, setCharAllowed] = useState(false);
   const [password, setPassword] = useState("");
 
-  //useRef hook -- see docs
   const passwordRef = useRef(null);
 
   const passwordGenerator = useCallback(() => {
-    let pass = "";
-    let str = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
+    let alphabet = LETTERS;
+    if (numberAllowed) alphabet += NUMBERS;
+    if (charAllowed) alphabet += SYMBOLS;
 
-    if (numberAllowed) str += "0123456789";
-    if (charAllowed) str += "!@#$%^&*()-+={}[]~`:;?/<>,./'";
-
-    for (let i = 1; i <= length; i++) {
-      let char = Math.floor(Math.random() * str.length + 1);
-      pass += str.charAt(char);
+    let next = "";
+    for (let index = 0; index < length; index++) {
+      // Math.random() is in [0, 1); floor(... * length) is in [0, length).
+      const position = Math.floor(Math.random() * alphabet.length);
+      next += alphabet.charAt(position);
     }
 
-    setPassword(pass);
-  }, [length, numberAllowed, charAllowed, setPassword]);
-
-  const copyPasswordToClipboard = useCallback(() => {
-    passwordRef.current?.select();
-    passwordRef.current?.setSelectionRange(0, 25);
-    window.navigator.clipboard.writeText(password);
-  }, [password]);
+    setPassword(next);
+  }, [length, numberAllowed, charAllowed]);
 
   useEffect(() => {
     passwordGenerator();
-  }, [length, charAllowed, numberAllowed, passwordGenerator]);
+  }, [passwordGenerator]);
+
+  const copyPasswordToClipboard = useCallback(() => {
+    passwordRef.current?.select();
+    passwordRef.current?.setSelectionRange(0, password.length);
+    window.navigator.clipboard?.writeText(password);
+  }, [password]);
 
   return (
     <>
@@ -67,39 +87,42 @@ function App() {
               max={69}
               value={length}
               className="cursor-pointer"
-              onChange={(e) => {
-                setLength(e.target.value);
-              }}
+              onChange={(event) => setLength(Number(event.target.value))}
             />
             <label className="text-white">Length: {length}</label>
           </div>
+
           <div className="flex items-center gap-x-2">
             <input
               type="checkbox"
-              defaultChecked={charAllowed}
+              checked={charAllowed}
               id="characterInput"
-              onChange={() => {
-                setCharAllowed((prev) => !prev);
-              }}
+              onChange={() => setCharAllowed((previous) => !previous)}
             />
             <label htmlFor="characterInput" className="text-white">
               Characters
             </label>
           </div>
+
           <div className="flex items-center gap-x-2">
             <input
               type="checkbox"
-              defaultChecked={numberAllowed}
+              checked={numberAllowed}
               id="numberInput"
-              onChange={() => {
-                setNumberAllowed((prev) => !prev);
-              }}
+              onChange={() => setNumberAllowed((previous) => !previous)}
             />
             <label htmlFor="numberInput" className="text-white">
               Numbers
             </label>
           </div>
         </div>
+
+        <button
+          onClick={passwordGenerator}
+          className="mt-5 w-full bg-green-600 hover:bg-green-700 transition text-white px-4 py-2 rounded-lg text-sm font-medium"
+        >
+          Generate another
+        </button>
       </div>
     </>
   );

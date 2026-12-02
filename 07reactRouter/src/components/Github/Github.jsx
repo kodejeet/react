@@ -1,29 +1,39 @@
-// import React, { useEffect, useState } from "react";
-import { data } from "react-router-dom";
+// ============================================================================
+// 07 - GITHUB PAGE
+// ============================================================================
+// the loader runs before the component renders, so there is no loading state
+// and no useEffect. useLoaderData() reads what the loader returned.
+//
+// the original file had `import { data } from "react-router-dom"`, which does
+// not exist. that import alone breaks the build.
+// ============================================================================
+
 import { useLoaderData } from "react-router-dom";
 
 function Github() {
-  const data =  useLoaderData()
-  // useEffect(() => {
-  //   const [data, setData] = useState([]);
-  //   fetch("https://api.github.com/users/kodejeet")
-  //     .then((response) => response.json())
-  //     .then((data) => {
-  //       // console.log(data);
-  //       setData(data)
-  //     });
-  // }, []);
+  const data = useLoaderData();
+
   return (
-    <div className="text-center flex m-4 bg-gray-600 text-white p-4 text-3xl">
-      Github Followers :{data.followers}
-      <img className="text-center" src= {data.avatar_url} alt="GitHub pfp"  width={300} />
+    <div className="text-center flex flex-col items-center m-4 bg-gray-600 text-white p-4 text-3xl">
+      <p>Github Followers: {data.followers}</p>
+      <img
+        className="mt-4 rounded-full"
+        src={data.avatar_url}
+        alt={`${data.login} avatar`}
+        width={300}
+      />
     </div>
   );
 }
 
 export default Github;
 
-export const githubInfoLoader = async () => {
-    const response = await fetch("https://api.github.com/users/kodejeet")
-    return response.json()
+export async function githubInfoLoader() {
+  const response = await fetch("https://api.github.com/users/kodejeet");
+
+  if (!response.ok) {
+    throw new Error(`GitHub request failed: ${response.status}`);
+  }
+
+  return response.json();
 }

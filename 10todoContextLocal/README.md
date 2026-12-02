@@ -1,16 +1,59 @@
-# React + Vite
+# 10 · Todo context + localStorage
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A complete CRUD list where the state lives in a context provider and survives a
+refresh.
 
-Currently, two official plugins are available:
+## What this project teaches
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- The provider owns the list and every action: add, update, delete, toggle,
+  clear completed.
+- Every update is immutable:
+  - add → `[newTodo, ...previous]`
+  - update → `previous.map(todo => todo.id === id ? next : todo)`
+  - delete → `previous.filter(todo => todo.id !== id)`
+  - toggle → map and spread one item
+- Functional updates (`setTodos(previous => ...)`) avoid stale state.
+- Persistence is two effects: read once on mount, write on every change.
+- **Always wrap `JSON.parse` in `try/catch`.** A corrupt value should not crash
+  the app.
+- A form is controlled; trim before adding so whitespace-only todos are
+  rejected.
+- An item keeps a local draft while editing, and syncs it when the todo changes
+  elsewhere.
 
-## React Compiler
+## Files
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| File | Purpose |
+| --- | --- |
+| `src/contexts/TodosContext.js` | Context + `useTodo()` |
+| `src/App.jsx` | Provider, state, actions, localStorage |
+| `src/components/TodoForm.jsx` | Controlled add form |
+| `src/components/TodoItem.jsx` | Toggle, edit, delete |
 
-## Expanding the ESLint configuration
+## Run it
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+cd 10todoContextLocal
+npm install
+npm run dev
+```
+
+## Gotchas
+
+- The original `localStorage` read had no `try/catch`; one bad value broke the
+  whole app.
+- The original had an empty `contexts/TodoContext.js` leftover. Two context
+  files with similar names is a bug waiting to happen; there is now one.
+- `JSON.parse(null)` returns `null`, so guard the result and check
+  `Array.isArray`.
+- Do not store the editing draft in the todo itself; it is UI state.
+- `crypto.randomUUID()` is available in modern browsers and Node. Keep a
+  fallback for older environments.
+
+## Exercises
+
+1. Add filters: all / active / completed.
+2. Add “cancel edit” and restore the original text.
+3. Sync across tabs with the `storage` event.
+4. Extract the reducer into `useReducer` and compare the provider code.
+5. Add a due date and sort by it.

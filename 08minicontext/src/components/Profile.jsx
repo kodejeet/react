@@ -1,19 +1,23 @@
-import React, {useContext} from 'react'
-import UserContext from "../context/UserContext.js"
+// ============================================================================
+// 08 - PROFILE
+// ============================================================================
+// reads the same context as Login, with no props in between. the logout button
+// writes null back to the provider.
+// ============================================================================
 
-function Profile() {
+import { useUser } from "../context/UserContext.js";
 
-  const {user} = useContext(UserContext)
+export default function Profile() {
+  const { user, setUser } = useUser();
 
-  if (!user) return <div>
-    Please Login
-  </div>
+  if (!user) {
+    return <div>Please log in.</div>;
+  }
 
-  return(
+  return (
     <div>
-      Welcome {user.username}
+      <p>Welcome {user.username}</p>
+      <button onClick={() => setUser(null)}>Log out</button>
     </div>
-  )
+  );
 }
-
-export default Profile

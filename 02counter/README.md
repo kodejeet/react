@@ -1,12 +1,49 @@
-# React + Vite
+# 02 · Counter — state and batching
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The classic React interview question lives in this folder: why does calling
+`setCounter(counter + 1)` four times only add one?
 
-Currently, two official plugins are available:
+## What this project teaches
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `useState` returns the current value and a setter.
+- **Batching**: React groups updates inside one event handler into a single
+  re-render.
+- **Value form vs updater form**:
+  - `setCounter(counter + 1)` reads `counter` from the current render. Four
+    calls all see the same value, so the result is `counter + 1`.
+  - `setCounter(previous => previous + 1)` receives the latest pending value,
+    so four calls compose and the result is `counter + 4`.
+- Prefer the updater form whenever the next state depends on the previous
+  state.
+- `StrictMode` in development can call updater functions twice to detect
+  impurity. The visible result stays correct because updaters must be pure.
 
-## Expanding the ESLint configuration
+## Files
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| File | Purpose |
+| --- | --- |
+| `src/App.jsx` | Counter with add (+4), remove (-1), reset |
+| `src/main.jsx` | Mounts the app |
+
+## Run it
+
+```bash
+cd 02counter
+npm install
+npm run dev
+```
+
+## Gotchas
+
+- The original `removeValue` used `setCounter(counter - 1)`. That works for a
+  single call, but it is the same stale-value trap. It now uses an updater.
+- Do not put `counter = counter + 1` before `setCounter`; mutating a variable
+  does not schedule a render.
+- A setter with the same value (`Object.is`) can skip the re-render.
+
+## Exercises
+
+1. Add a `step` state and make add/remove use it.
+2. Clamp the counter at 0. Which form do you need for that?
+3. Add a “+1 twice” button using one updater call inside a `setTimeout`.
+4. Explain why `setCounter(counter + 1)` twice inside one handler is not +2.

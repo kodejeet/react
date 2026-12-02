@@ -1,19 +1,22 @@
-import React from "react";
+// ============================================================================
+// 07 - LAYOUT
+// ============================================================================
+// <Outlet /> is where the matched child route renders. the original version
+// also rendered <About />, <Home /> and <Contact /> here, so every route showed
+// every page. the shell should only render the shell.
+// ============================================================================
+
 import { Outlet } from "react-router-dom";
-import Header from './components/Header/Header'
-import Footer from './components/Footer/Footer'
-import About from './components/About/About'
-import Contact from './components/Contact/Contact'
-import Home from './components/Home/Home'
+import Header from "./components/Header/Header.jsx";
+import Footer from "./components/Footer/Footer.jsx";
 
 function Layout() {
   return (
     <>
       <Header />
-      <Outlet />
-      <About />
-      <Home />
-      <Contact />
+      <main className="min-h-[70vh]">
+        <Outlet />
+      </main>
       <Footer />
     </>
   );

@@ -1,12 +1,62 @@
-# React + Vite
+# 06 · Currency converter
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A realistic data-fetching example: a custom hook owns the request lifecycle and
+the component owns the form state.
 
-Currently, two official plugins are available:
+## What this project teaches
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- Custom hooks are functions that call other hooks. `useCurrencyInfo(currency)`
+  hides fetch, loading, error, abort, and cleanup.
+- `useEffect` cleanup runs before the next effect and on unmount. An
+  `AbortController` cancels a stale request.
+- A `loading` flag and an `error` flag are part of the UI state, not an
+  afterthought.
+- Controlled `<select>` and `<input>` elements.
+- Derived values (`options`, `rate`) are computed during render, not stored in
+  state.
+- `swap()` has to swap both currencies **and** both amounts.
 
-## Expanding the ESLint configuration
+## The original bug
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```jsx
+onCurrencyChange={(currency) => setFrom(amount)}
+```
+
+It ignored `currency` and stored a number in `from`. The fix is
+`setFrom(currency)`. A one-word typo made every conversion wrong.
+
+## Files
+
+| File | Purpose |
+| --- | --- |
+| `src/App.jsx` | Amounts, currencies, convert and swap |
+| `src/hooks/useCurrencyInfo.js` | Fetch lifecycle, abort, loading, error |
+| `src/components/Input.jsx` | Reusable amount + currency field |
+| `src/components/index.js` | Barrel export |
+
+## Run it
+
+```bash
+cd 06currencyConverter
+npm install
+npm run dev
+```
+
+The rate API is
+`https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/<code>.json`.
+It returns `{ date, usd: { inr: 83.2, ... } }`.
+
+## Gotchas
+
+- A stale response can arrive after the user changes currency. Without the
+  abort/`active` guard it overwrites the newer data.
+- Do not `console.log` inside the hook body; it runs on every render.
+- `Number("")` is `0`, so guard empty input if you need “no value”.
+- The API response shape is nested: use `json[currency]`, not `json`.
+
+## Exercises
+
+1. Convert automatically when the amount or currency changes (debounced).
+2. Show the rate and the last-updated date.
+3. Cache rates per currency for a minute.
+4. Add a “retry” button when the request fails.

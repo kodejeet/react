@@ -1,70 +1,48 @@
-# Getting Started with Create React App
+# 01 · First component (Create React App)
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The smallest possible React app. No state, no effects, no router. The point is
+the two rules people get wrong on day one.
 
-## Available Scripts
+## What this project teaches
 
-In the project directory, you can run:
+- A component is a function that returns JSX.
+- Component names must be **Capitalized**. `<Test />` is a component;
+  `<test />` is an unknown HTML tag, so React renders nothing useful.
+- A component returns **one root node**. A fragment `<>...</>` groups siblings
+  without adding a wrapper `<div>` to the DOM.
+- `{expression}` inside JSX evaluates JavaScript.
+- `React.StrictMode` is a development-only wrapper that double-invokes some
+  functions to surface impure code.
 
-### `npm start`
+## Files
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| File | Purpose |
+| --- | --- |
+| `src/App.js` | The lesson: imports and renders `<Test />` |
+| `src/Test.js` | A second component |
+| `src/index.js` | Mounts `<App />` into `#root` |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+## Run it
 
-### `npm test`
+```bash
+cd 01react
+npm install
+npm start
+```
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+This is the only project here bootstrapped with Create React App
+(`react-scripts`). The rest use Vite.
 
-### `npm run build`
+## Gotchas
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+- Lowercase JSX tags are treated as host elements. The original version used
+  `<test />`, which silently rendered nothing.
+- `// comment` inside JSX becomes visible text. Use `{/* comment */}`.
+- A component that returns two sibling elements without a fragment fails to
+  compile.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Exercises
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
-
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
-
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+1. Pass a `name` prop to `<Test />` and render it.
+2. Render a list of three names with `.map()` and a stable `key`.
+3. Delete the fragment and see the exact error. Put it back.

@@ -1,16 +1,19 @@
-import React from "react"
-import UserContext from "./UserContext.js"
+// ============================================================================
+// 08 - PROVIDER
+// ============================================================================
+// the provider owns the state and puts it on the context. any descendant can
+// read it with useUser() without props being threaded through the middle.
+// ============================================================================
 
-const UserContextProvider = ({children}) => {
+import { useState } from "react";
+import UserContext from "./UserContext.js";
 
-  const [user, setUser] = React.useState(null)
-  return(
-  <UserContext.Provider value = {{user, setUser}}>
-  {children}
-  </UserContext.Provider>
-  )
+export default function UserContextProvider({ children }) {
+  const [user, setUser] = useState(null);
+
+  return (
+    <UserContext.Provider value={{ user, setUser }}>
+      {children}
+    </UserContext.Provider>
+  );
 }
-
-export default UserContextProvider
-
-

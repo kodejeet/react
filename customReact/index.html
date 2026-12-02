@@ -3,12 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Custom React App</title>
+    <title>Custom React</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 3rem auto; padding: 0 1rem; }
+        code { background: #eee; padding: 1px 4px; border-radius: 4px; }
+    </style>
 </head>
 <body>
-    <div id="root">
+    <div id="root"></div>
 
-    </div>
+    <!-- order matters: the renderer defines window.CustomReact. -->
+    <script src="./customReact.js"></script>
     <script src="./react.js"></script>
 </body>
 </html>

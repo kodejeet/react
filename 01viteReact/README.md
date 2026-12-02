@@ -1,12 +1,46 @@
-# React + Vite
+# 01b · Vite + JSX
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Same first-component lesson, but on Vite instead of Create React App. Vite is
+the default choice for new React projects: faster dev server, no eject, and
+`@vitejs/plugin-react` handles JSX and Fast Refresh.
 
-Currently, two official plugins are available:
+## What this project teaches
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- JSX is an expression: `{username}` evaluates JavaScript.
+- JSX comments are `{/* ... */}`; a `//` comment renders as text.
+- File extensions: Vite resolves `.jsx`, and JSX must live in a `.jsx` file
+  (or a file configured for JSX).
+- Fast Refresh updates the component without losing state.
 
-## Expanding the ESLint configuration
+## Files
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+| File | Purpose |
+| --- | --- |
+| `src/App.jsx` | The lesson component |
+| `src/test.jsx` | A child component |
+| `src/main.jsx` | `createRoot(...).render(<App />)` |
+| `vite.config.js` | React plugin |
+
+## Run it
+
+```bash
+cd 01viteReact
+npm install
+npm run dev
+```
+
+Other scripts: `npm run build`, `npm run preview`, `npm run lint`.
+
+## Gotchas
+
+- `npm start` is the CRA script. On Vite the dev script is `npm run dev`.
+- Importing `./test` without an extension works, but being explicit
+  (`./test.jsx`) makes the file obvious in a diff.
+- A JSX comment outside an element (for example directly inside a fragment) is
+  fine; a bare `//` is not.
+
+## Exercises
+
+1. Add a `const today = new Date().toLocaleDateString()` and render it.
+2. Extract the `<h1>` into its own component with a `title` prop.
+3. Add a second child component and group both with a fragment.

@@ -1,25 +1,39 @@
+// ============================================================================
+// 06 - CURRENCY CONVERTER
+// ============================================================================
+// state: amount, from, to, convertedAmount.
+// data:   the custom hook fetches the rate table for `from`.
+//
+// the bug in the original version:
+//   onCurrencyChange={(currency) => setFrom(amount)}
+// it ignored the selected currency and set `from` to a number. the fix is
+// simply setFrom(currency). small typo, completely broken app.
+// ============================================================================
+
 import { useState } from "react";
-import { Input } from "./components";
-import useCurrencyInfo from "../hooks/useCurrencyInfo";
+import { Input } from "./components/index.js";
+import useCurrencyInfo from "./hooks/useCurrencyInfo.js";
+
 function App() {
-  const [amount, setAmount] = useState(0);
+  const [amount, setAmount] = useState(1);
   const [from, setFrom] = useState("usd");
   const [to, setTo] = useState("inr");
   const [convertedAmount, setConvertedAmount] = useState(0);
 
-  // hooks
-  const CurrencyInfo = useCurrencyInfo(from);
+  const { data: currencyInfo, loading, error } = useCurrencyInfo(from);
+  const options = Object.keys(currencyInfo).sort();
 
-  const options = Object.keys(CurrencyInfo);
+  const convert = () => {
+    const rate = currencyInfo[to];
+    if (!rate) return;
+    setConvertedAmount(Number((amount * rate).toFixed(2)));
+  };
 
   const swap = () => {
     setFrom(to);
     setTo(from);
-    setConvertedAmount(amount);
     setAmount(convertedAmount);
-  };
-  const convert = () => {
-    setConvertedAmount(amount * CurrencyInfo[to]);
+    setConvertedAmount(amount);
   };
 
   return (
@@ -30,10 +44,10 @@ function App() {
       }}
     >
       <div className="w-full">
-        <div className="w-full max-w-md mx-auto border border-gray-60 rounded-lg p-5 backdrop-blur-sm bg-white/30">
+        <div className="w-full max-w-md mx-auto border border-gray-200 rounded-lg p-5 backdrop-blur-sm bg-white/30">
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
+            onSubmit={(event) => {
+              event.preventDefault();
               convert();
             }}
           >
@@ -42,21 +56,17 @@ function App() {
                 label="From"
                 amount={amount}
                 currencyOptions={options}
-
-                // bug fix
-                onCurrencyChange={(currency) => setFrom(amount)}
+                onCurrencyChange={(currency) => {
+                  setFrom(currency);
+                  setConvertedAmount(0);
+                }}
                 selectCurrency={from}
-
-                // default bug fix 
-                onAmountChange={(newAmount) => {
-                  if (newAmount === "") {
-                    setAmount(0);
-                  } else if (!isNaN(newAmount)) {
-                    setAmount(Number(newAmount));
-                  }
+                onAmountChange={(next) => {
+                  setAmount(Number.isFinite(next) ? Math.max(0, next) : 0);
                 }}
               />
             </div>
+
             <div className="relative w-full h-0.5">
               <button
                 type="button"
@@ -66,6 +76,7 @@ function App() {
                 swap
               </button>
             </div>
+
             <div className="w-full mt-1 mb-4">
               <Input
                 label="To"
@@ -76,12 +87,21 @@ function App() {
                 amountDisable
               />
             </div>
+
             <button
               type="submit"
-              className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg"
+              disabled={loading || options.length === 0}
+              className="w-full bg-blue-600 text-white px-4 py-3 rounded-lg disabled:opacity-50"
             >
-              Convert {from.toUpperCase()} to {to.toLowerCase()}
+              Convert {from.toUpperCase()} to {to.toUpperCase()}
             </button>
+
+            {loading && <p className="mt-3 text-sm">Loading rates…</p>}
+            {error && (
+              <p className="mt-3 text-sm text-red-700">
+                Could not load rates: {error.message}
+              </p>
+            )}
           </form>
         </div>
       </div>

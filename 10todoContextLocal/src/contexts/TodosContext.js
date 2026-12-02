@@ -1,20 +1,24 @@
-import { useContext, createContext } from "react";
+// ============================================================================
+// 10 - TODO CONTEXT
+// ============================================================================
+// one context object with the list and every action. consumers call useTodo()
+// and get exactly what they need. the default value keeps a component usable
+// outside the provider (tests, storybook) without a crash.
+// ============================================================================
+
+import { createContext, useContext } from "react";
 
 export const TodoContext = createContext({
-  todos: [
-    {
-      id: 1,
-      todo: "Todo Msg",
-      completed: false,
-    },
-  ],
-  addTodo: (todo) => {},
-  updateTodo: (id, todo) => {},
-  deleteTodo: (id) => {},
-  toggleComplete: (id) => {},
+  todos: [],
+  addTodo: () => {},
+  updateTodo: () => {},
+  deleteTodo: () => {},
+  toggleComplete: () => {},
+  clearCompleted: () => {},
 });
-export const useTodo = () => {
+
+export function useTodo() {
   return useContext(TodoContext);
-};
+}
 
 export const TodoProvider = TodoContext.Provider;

@@ -1,39 +1,47 @@
-import React, {useState, useContext} from 'react'
-import UserContext from "../context/UserContext.js"
+// ============================================================================
+// 08 - LOGIN
+// ============================================================================
+// a controlled form: every input is backed by state. on submit we put the user
+// on context and clear the password. never keep a password in state longer
+// than the request needs it.
+// ============================================================================
 
-function Login() {
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
+import { useState } from "react";
+import { useUser } from "../context/UserContext.js";
 
-  const {setUser} = useContext(UserContext)
-  const handleSubmit = (e) => {
-    e.preventDefault()
-    setUser({username, password})
-  }
+export default function Login() {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const { setUser } = useUser();
 
-  return(
-  <>
-  <h2>Login</h2>
-  <div>
-    <input type="text"
-      value={username}
-      onChange={(e) => setUsername(e.target.value)}
-      placeholder="username"/>
-    <input type="text" 
-        value={password}        
-        onChange={(e) => setPassword(e.target.value)}
-        placeholder="password"/>
+  const handleSubmit = (event) => {
+    event.preventDefault();
 
-    <button onClick={handleSubmit}>Submit</button>
-  </div>
-  </>
-  )
+    const name = username.trim();
+    if (!name || !password) return;
+
+    setUser({ username: name });
+    setPassword("");
+  };
+
+  return (
+    <>
+      <h2>Login</h2>
+      <form onSubmit={handleSubmit}>
+        <input
+          type="text"
+          value={username}
+          onChange={(event) => setUsername(event.target.value)}
+          placeholder="username"
+        />
+        <input
+          type="password"
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder="password"
+        />
+        <button type="submit">Submit</button>
+      </form>
+    </>
+  );
 }
-
-export default Login
-
-
-
-
-
-

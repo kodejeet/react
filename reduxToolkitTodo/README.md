@@ -1,16 +1,59 @@
-# React + Vite
+# Redux Toolkit todo
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+The same todo idea as `10todoContextLocal`, but the state lives in a Redux
+store instead of a provider.
 
-Currently, two official plugins are available:
+## What this project teaches
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+- `configureStore({ reducer })` creates the store.
+- `createSlice({ name, initialState, reducers })` generates action creators and
+  a reducer from one object.
+- Inside a slice reducer you **may mutate** `state`. RTK uses Immer and turns
+  the mutation into an immutable update. Outside a slice, never mutate.
+- `nanoid()` generates ids.
+- `<Provider store={store}>` puts the store above the tree.
+- `useSelector(state => state.todos)` subscribes a component to one value.
+- `useDispatch()` returns `store.dispatch`.
+- The store is the source of truth; `AddTodo` only owns the draft input.
 
-## React Compiler
+## Files
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| File | Purpose |
+| --- | --- |
+| `src/app/store.js` | `configureStore` |
+| `src/features/todo/todoSlice.js` | Slice, actions, reducer |
+| `src/components/AddTodo.jsx` | Dispatch `addTodo` |
+| `src/components/Todos.jsx` | `useSelector` + dispatch `removeTodo` |
+| `src/main.jsx` | `<Provider store={store}>` |
 
-## Expanding the ESLint configuration
+## Run it
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+cd reduxToolkitTodo
+npm install
+npm run dev
+```
+
+## Gotchas
+
+- `state.todos` works because the slice reducer's state is `{ todos: [...] }`.
+  If you add more slices, use `combineReducers` or an object of reducers and
+  select `state.todo.todos`.
+- A slice action creator takes **one** payload. Pass an object if you need
+  several fields.
+- Do not dispatch from a reducer. Reducers are pure.
+- `useSelector` should return the smallest value you need. Returning a new
+  object/array every call causes extra renders (use `shallowEqual` or
+  `createSelector`).
+- The original `App` had an unused `useState` and `AddTodo` allowed blank
+  todos. Both are fixed.
+
+## Exercises
+
+1. Add `toggleTodo` and render a checkbox.
+2. Add a `filter` slice (`all` / `active` / `completed`) and a selector.
+3. Add `clearCompleted`.
+4. Replace the local draft with an uncontrolled form and explain the tradeoff.
+5. Add `createAsyncThunk` that loads todos from an API, with pending /
+   fulfilled / rejected states.
+6. Persist the store to `localStorage` with a `store.subscribe`.
